@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Simulasi 3D Greenhouse Tunnel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2a22;--mu:#5d6b62;--ln:#cfd6cf;--A:#0f9d8a;--warn:#b3541e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d2620;--tx:#e6ece7;--mu:#9fb0a5;--ln:#3a4a3f;--A:#35c9b4;--warn:#f0a070}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d2620;--tx:#e6ece7;--mu:#9fb0a5;--ln:#3a4a3f;--A:#35c9b4;--warn:#f0a070}
+*{box-sizing:border-box}html,body{margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--tx);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:1180px;margin:auto}
+h1{font-size:19px;margin:0 0 4px}p.s{margin:0 0 12px;color:var(--mu)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.bar button{border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:7px 11px;border-radius:8px;cursor:pointer;font:inherit}
+.bar button[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.grid{display:grid;grid-template-columns:1fr 330px;gap:12px;margin-bottom:12px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.stage{position:relative;height:clamp(340px,64vh,580px);padding:0;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--mu);pointer-events:none}
+#info{border-left:4px solid var(--A);margin-bottom:12px}#info b{display:block;margin-bottom:3px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--ln);padding:4px 5px;text-align:left}
+h2{font-size:14px;margin:0 0 6px}ul{margin:4px 0 0;padding-left:20px}li{margin-bottom:4px}.w{color:var(--warn);font-weight:600}
+.m{font-size:12px;color:var(--mu)}
+</style></head><body>
+<h1>Simulasi 3D Upgrade Greenhouse Tunnel</h1>
+<p class="s">Putar, zoom, dan geser model. Klik komponen 3D untuk melihat fungsi teknisnya.</p>
+<div class="bar" id="pre"><button data-p="all">3D Keseluruhan</button><button data-p="front">Tampak Depan/Potongan</button><button data-p="top">Denah Atas</button><button data-p="under">Detail Sistem Bawah</button></div>
+<div class="bar"><button id="bL"></button><button id="bF"></button><button id="bV"></button><button id="bB"></button><button id="bT"></button></div>
+<div class="grid"><div class="card stage"><canvas id="cv"></canvas><div class="hud">Seret: putar · Scroll/cubit: zoom · Klik kanan/dua jari: geser</div></div>
+<div><div class="card" id="info"><b>Info komponen</b><span>Klik komponen pada model 3D.</span></div>
+<div class="card"><h2>Intensitas cahaya per tingkat rak</h2>
+<table><tr><th>Tingkat</th><th>Tanpa LED</th><th>Dengan LED</th><th>Kini</th></tr>
+<tr><td>3 (atas)</td><td>100%</td><td>100%</td><td id="r2"></td></tr>
+<tr><td>2 (tengah)</td><td>45%</td><td>85%</td><td id="r1"></td></tr>
+<tr><td>1 (bawah)</td><td>20%</td><td>75%</td><td id="r0"></td></tr></table>
+<p id="imp" style="margin:8px 0 2px"></p><p class="m" style="margin:0">Angka ilustrasi, bukan hasil pengukuran.</p></div></div></div>
+<div class="card"><h2>Catatan desain</h2><ul>
+<li><b>Atap dan ventilasi:</b> exhaust fan di dinding belakang menjaga atap plastik UV 200 µ tetap utuh di puncak, sehingga minim risiko bocor.</li>
+<li><b>Shading rak:</b> tanpa LED tambahan di tingkat bawah, bayangan tingkat atas menghambat pertumbuhan dan dapat menurunkan hasil panen sekitar <span class="w">10–30%</span>.</li>
+<li><b>Dua tandon:</b> pemisahan EC mencegah nutrient burn dan sumbatan akar agresif akibat perbedaan kepekatan.</li>
+<li><b>Remediasi:</b> zona biochar dan fitoremediasi sirkular punya wadah dan sirkulasi sendiri, terpisah dari jalur nutrisi dan drainase tanaman konsumsi.</li></ul></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const T=THREE,$=id=>document.getElementById(id);
+const S={led:false,flow:true,vent:true,lab:true};
+const cv=$('cv'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,100);
+const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.screenSpacePanning=true;ctl.minDistance=3;ctl.maxDistance=30;
+sc.add(new T.HemisphereLight(0xffffff,0x778877,1));const sun=new T.DirectionalLight(0xffffff,.7);sun.position.set(5,10,6);sc.add(sun);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o));
+const TM=(c,op,o)=>M(c,Object.assign({transparent:true,opacity:op,depthWrite:false,side:T.DoubleSide},o));
+const put=(m,p,x,y,z)=>{m.position.set(x||0,y||0,z||0);(p||sc).add(m);return m};
+const box=(w,h,d,mat,p,x,y,z)=>put(new T.Mesh(new T.BoxGeometry(w,h,d),mat),p,x,y,z);
+const cyl=(r,h,mat,p,x,y,z)=>put(new T.Mesh(new T.CylinderGeometry(r,r,h,16),mat),p,x,y,z);
+const sph=(r,mat,p,x,y,z)=>put(new T.Mesh(new T.SphereGeometry(r,14,10),mat),p,x,y,z);
+const V=(a)=>new T.Vector3(a[0],a[1],a[2]);
+function seg(a,b,r,mat,p){const A=V(a),B=V(b),d=B.clone().sub(A),L=d.length();if(!L)return;const m=new T.Mesh(new T.CylinderGeometry(r,r,L,8),mat);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());(p||sc).add(m)}
+const pick=[],labels=[],fans=[],FL={A:[],B:[],C:[],air:[]};
+const tag=(g,k,s)=>{g.userData.k=k;if(s)g.userData.s=1;pick.push(g);return g};
+function netTex(rx,ry){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.strokeStyle='rgba(40,100,40,.95)';g.lineWidth=3;g.strokeRect(0,0,32,32);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t}
+function label(lines,x,y,z,w){w=w||1.5;const c=document.createElement('canvas');c.width=320;c.height=96;const g=c.getContext('2d'),tx=new T.CanvasTexture(c);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));sp.renderOrder=10;sp.scale.set(w,w*.3,1);sp.position.set(x,y,z);
+ sp.userData.draw=L=>{g.clearRect(0,0,320,96);g.fillStyle='rgba(255,255,255,.9)';g.strokeStyle='rgba(30,60,40,.5)';g.lineWidth=2;g.beginPath();g.rect(4,4,312,88);g.fill();g.stroke();g.fillStyle='#1d2a22';g.textAlign='center';
+  if(L.length>1){g.font='bold 26px system-ui,sans-serif';g.fillText(L[0],160,42);g.font='21px system-ui,sans-serif';g.fillStyle='#4a5a50';g.fillText(L[1],160,75)}else{g.font='bold 26px system-ui,sans-serif';g.fillText(L[0],160,60)}tx.needsUpdate=true};
+ sp.userData.draw(lines);sc.add(sp);labels.push(sp);return sp}
+
+/* ===== Selubung ===== */
+const roofMat=TM(0x9fd0f2,.25),shadeMat=TM(0x3b5a3b,.55,{map:netTex(60,20)});
+const eg=new T.CylinderGeometry(1,1,8,48,1,true,Math.PI/2,Math.PI);eg.rotateX(Math.PI/2);
+const roof=put(new T.Mesh(eg,roofMat),null,0,1.6,0);roof.scale.set(3,2.6,1);tag(roof,'uv',1);
+const shade=put(new T.Mesh(eg,shadeMat),null,0,3.2,0);shade.scale.set(2.3,.7,.95);tag(shade,'shade',1);
+const rc=new T.CatmullRomCurve3(Array.from({length:31},(_,i)=>{const a=i/30*Math.PI;return new T.Vector3(3*Math.cos(a),1.6+2.6*Math.sin(a),0)}));
+const ribG=new T.TubeGeometry(rc,40,.035,6),frame=M(0x8d9a93);
+for(let z=-4;z<=4;z++){put(new T.Mesh(ribG,frame),null,0,0,z);[-3,3].forEach(x=>seg([x,0,z],[x,1.6,z],.035,frame))}
+seg([0,4.2,-4],[0,4.2,4],.04,frame);
+function endShape(){const s=new T.Shape();s.moveTo(-3,0);s.lineTo(3,0);s.lineTo(3,1.6);for(let i=0;i<=40;i++){const a=i/40*Math.PI;s.lineTo(3*Math.cos(a),1.6+2.6*Math.sin(a))}s.lineTo(-3,1.6);s.lineTo(-3,0);return s}
+const front=new T.Mesh(new T.ShapeGeometry(endShape()),TM(0xffffff,.5,{map:netTex(8.3,8.3)}));front.position.z=4;sc.add(front);tag(front,'net',1);
+const sideNet=[];[-3,3].forEach(x=>{const m=new T.Mesh(new T.PlaneGeometry(8,1.6),TM(0xffffff,.5,{map:netTex(67,13)}));m.rotation.y=Math.PI/2;m.position.set(x,.8,0);sc.add(m);tag(m,'net',1)});
+const bs=endShape();[-1.2,1.2].forEach(x=>{const h=new T.Path();h.absarc(x,1,.5,0,Math.PI*2,true);bs.holes.push(h)});
+const back=new T.Mesh(new T.ShapeGeometry(bs),M(0xdfe6e0,{side:T.DoubleSide}));back.position.z=-4;sc.add(back);tag(back,'back',1);
+[-1.2,1.2].forEach(x=>{const g=new T.Group();g.position.set(x,1,-3.95);g.add(new T.Mesh(new T.TorusGeometry(.5,.045,8,28),M(0x4a5750)));
+ const bl=new T.Group();for(let i=0;i<3;i++){const h=new T.Group(),b=new T.Mesh(new T.BoxGeometry(.4,.13,.015),M(0x2f7de1));b.position.x=.22;h.rotation.z=i*2.094;h.add(b);bl.add(h)}
+ bl.add(new T.Mesh(new T.CylinderGeometry(.07,.07,.05,12).rotateX(Math.PI/2),M(0x333333)));g.add(bl);fans.push(bl);sc.add(g);tag(g,'fan')});
+/* lantai & ruang bawah */
+const floor=new T.Mesh(new T.PlaneGeometry(6,8).rotateX(-Math.PI/2),TM(0xcfd8cf,.28));sc.add(floor);
+const gs=new T.Shape();gs.moveTo(-30,-30);gs.lineTo(30,-30);gs.lineTo(30,30);gs.lineTo(-30,30);gs.lineTo(-30,-30);const gh=new T.Path();gh.moveTo(-3.2,-4.2);gh.lineTo(-3.2,4.2);gh.lineTo(3.2,4.2);gh.lineTo(3.2,-4.2);gh.lineTo(-3.2,-4.2);gs.holes.push(gh);
+const groundMat=M(0x8fa88f);put(new T.Mesh(new T.ShapeGeometry(gs).rotateX(-Math.PI/2),groundMat),null,0,-.03,0);
+const pitM=M(0x6b6256);put(new T.Mesh(new T.PlaneGeometry(6.4,8.4).rotateX(-Math.PI/2),pitM),null,0,-1.25,0);
+[[6.4,.1,0,-4.2],[6.4,.1,0,4.2]].forEach(a=>box(a[0],1.25,a[1],pitM,null,a[2],-.65,a[3]));[-3.2,3.2].forEach(x=>box(.1,1.25,8.4,pitM,null,x,-.65,0));
+
+/* ===== Rak, menara, LED ===== */
+const SH=[.5,1.1,1.7],LYY=[1.06,1.66,2.26],FAC={off:[.2,.45,1],on:[.75,.85,1]};
+const PM={},tierBase={'-1':0x4aa04a,'1':0x3a9a5a},ledMat=M(0x777777,{emissive:0x000000}),glow=[];
+const sg=new T.SphereGeometry(.15,10,8),sgs=new T.SphereGeometry(.06,8,6),flowerM=M(0xe56fa0);
+function rack(s,key,flora){const g=new T.Group(),cx=s*2.1,mat=M(0x9aa5a0);PM[s]=[];
+ [-1,1].forEach(a=>[-1,1].forEach(b=>box(.05,2.3,.05,mat,g,cx+a*.45,1.15,b*2.5)));
+ box(.9,.04,5,mat,g,cx,2.3,0);
+ SH.forEach((y,i)=>{box(.9,.04,5,mat,g,cx,y,0);box(.66,.05,5,M(0xe9eeea),g,cx,y+.045,0);
+  const pm=M(tierBase[s]);PM[s].push(pm);
+  for(let k=0;k<9;k++){const z=-2.1+k*.525;[[-.15,.2],[.15,.17]].forEach(o=>{const m=new T.Mesh(sg,pm);m.scale.y=.8;m.position.set(cx+o[0],y+.07+o[1],z);g.add(m)});
+   if(flora){const f=new T.Mesh(sgs,flowerM);f.position.set(cx,y+.5,z);g.add(f)}}
+  box(.7,.03,4.6,ledMat,g,cx,LYY[i],0);
+  const h=LYY[i]-(y+.07);const gl=box(.7,h,4.6,TM(0xd070f0,.14),g,cx,y+.07+h/2,0);gl.material.opacity=0;glow.push(gl)});
+ sc.add(g);tag(g,key)}
+rack(-1,'rackL',false);rack(1,'rackR',true);
+[-1,1].forEach(s=>{const g=new T.Group(),col=s<0?0x1fb5a0:0xe08a2e;
+ cyl(.3,.12,M(col,{opacity:1}),g,s*.6,.06,0);cyl(.17,2.2,M(0xf1f4f1),g,s*.6,1.1,0);
+ for(let i=0;i<14;i++){const a=i*2.4,m=new T.Mesh(sg,M(s<0?0x4aa04a:0x3a9a5a));m.scale.set(.7,.6,.7);m.position.set(s*.6+Math.cos(a)*.2,.35+i*.14,Math.sin(a)*.2);g.add(m)}
+ sc.add(g);tag(g,'tower')});
+/* jalur akses */
+[[-1.28,.7],[1.28,.7],[0,.5]].forEach(a=>{const m=new T.Mesh(new T.PlaneGeometry(a[1],5.6).rotateX(-Math.PI/2),TM(0xf2c94c,.45));m.position.set(a[0],.012,0);sc.add(m);tag(m,'aisle',1)});
+
+/* ===== Tandon, pompa, sekat ===== */
+const TC={'-1':0x1fb5a0,'1':0xe08a2e};
+[-1,1].forEach(s=>{const g=new T.Group();g.position.set(s*1.25,-.7,0);
+ box(1.2,.7,1.6,TM(0xffffff,.22),g,0,0,0);box(1.14,.5,1.54,TM(TC[s],.75),g,0,-.08,0);sc.add(g);tag(g,s<0?'tankA':'tankB');
+ const p=new T.Group();p.position.set(s*2.2,-.6,.5);const pc=new T.Mesh(new T.CylinderGeometry(.12,.12,.24,16).rotateZ(Math.PI/2),M(TC[s]));p.add(pc);sc.add(p);tag(p,'pump')});
+const sekat=box(.06,1,2.2,M(0x555f5a),null,0,-.65,0);tag(sekat,'sekat');
+/* ===== Aliran nutrisi (A, B, remediasi) ===== */
+const pcol={A:0x1fb5a0,B:0xe08a2e,C:0x8a6d3b};
+const pg=new T.SphereGeometry(.045,8,6),pmat={A:new T.MeshBasicMaterial({color:0x8ff7ea}),B:new T.MeshBasicMaterial({color:0xffd08a}),C:new T.MeshBasicMaterial({color:0xe8cf9f}),air:new T.MeshBasicMaterial({color:0x6aa8ff})};
+function flow(pts,g,n,sp,pipe){const v=pts.map(V),L=[0];for(let i=1;i<v.length;i++)L.push(L[i-1]+v[i].distanceTo(v[i-1]));const P={v,L,tot:L[L.length-1]};
+ if(pipe)for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i],.028,M(pcol[g]),null);
+ for(let i=0;i<n;i++){const m=new T.Mesh(pg,pmat[g]);sc.add(m);FL[g].push({m,P,off:i*P.tot/n,sp})}}
+function at(P,s,o){let i=1;while(i<P.L.length-1&&P.L[i]<s)i++;return o.lerpVectors(P.v[i-1],P.v[i],(s-P.L[i-1])/((P.L[i]-P.L[i-1])||1))}
+[-1,1].forEach(s=>{const g=s<0?'A':'B';
+ [.58,1.18,1.78].forEach(yt=>flow([[s*1.85,-.6,.5],[s*2.7,-.6,.5],[s*2.7,-.6,2.7],[s*2.7,yt,2.7],[s*2.1,yt,2.7],[s*2.1,yt,-2.7],[s*2.1,-.2,-2.7],[s*1.25,-.2,-2.7],[s*1.25,-.2,-.5],[s*1.25,-.4,-.5]],g,14,1.6,1));
+ flow([[s*1.25,-.35,.36],[s*.6,-.35,.36],[s*.6,2.15,.36],[s*.6,2.15,-.36],[s*.6,-.35,-.36],[s*1.25,-.35,-.36]],g,12,1.4,1)});
+/* zona remediasi */
+const bz=new T.Group();bz.position.set(-1.2,0,3.3);
+cyl(.55,.3,M(0x7a6a50),bz,0,.15,0);cyl(.5,.02,M(0x1c1814),bz,0,.31,0);
+for(let i=0;i<6;i++){const a=i*1.05,m=new T.Mesh(sg,M(0x5aa05a));m.scale.set(.8,.8,.8);m.position.set(Math.cos(a)*.3,.42,Math.sin(a)*.3);bz.add(m)}
+const ring=new T.Mesh(new T.TorusGeometry(.85,.025,6,40).rotateX(Math.PI/2),M(0xb03a2e));ring.position.y=.03;bz.add(ring);
+box(.8,.45,.8,TM(0x8a6d3b,.45),bz,0,-.7,0);sc.add(bz);tag(bz,'bio');
+flow([[-1.5,.12,3.3],[-1.5,-.7,3.3],[-.9,-.7,3.3],[-.9,.12,3.3],[-1.5,.12,3.3]],'C',10,1.1,1);
+/* ===== Cross-ventilation ===== */
+[-1.2,1.2].forEach(x=>flow([[x,1,5.2],[x,1,-3.7],[x,1,-4.9]],'air',12,2.4));
+[-1,1].forEach(s=>[1.8,-.4].forEach(z=>flow([[s*3.8,.8,z],[s*3,.8,z],[s*1.2,1,z-1.5],[s*1.2,1,-3.7],[s*1.2,1,-4.9]],'air',8,2.2)));
+/* ===== Sensor & IP65 ===== */
+const sg2=new T.Group();sg2.position.set(0,2.8,0);
+box(.3,.38,.14,M(0x3b4a45),sg2,0,0,0);box(.32,.04,.16,M(0xc0392b),sg2,0,.2,0);box(.32,.04,.16,M(0xc0392b),sg2,0,-.2,0);cyl(.025,.08,M(0x222222),sg2,.06,-.26,0);cyl(.025,.08,M(0x222222),sg2,-.06,-.26,0);
+[-.1,.1].forEach(x=>seg([x,1.08,0],[x,.22,0],.01,M(0x777777),sg2));sc.add(sg2);tag(sg2,'box');
+const lx=new T.Group();lx.position.set(0,3.1,0);seg([0,-.1,0],[0,.22,0],.01,M(0x777777),lx);sph(.075,TM(0xbfe3ff,.35),lx,0,.28,0);sph(.03,M(0xffffff,{emissive:0xffffaa}),lx,0,.28,0);sc.add(lx);tag(lx,'lux');
+const th=new T.Group();th.position.set(.4,2.85,0);for(let i=0;i<4;i++)cyl(.075,.012,M(0xffffff),th,0,i*.035,0);seg([0,-.02,0],[0,.1,0],.008,M(0x777777),th);sc.add(th);tag(th,'sensor');
+seg([.15,2.8,0],[.4,2.8,0],.006,M(0x444444),null);
+/* ===== Label ===== */
+const lA=label(['Tandon A · TOGA','EC 1,2 mS/cm'],-1.25,-.05,1.1,1.4),lB=label(['Tandon B · Flora','EC 2,1 mS/cm'],1.25,-.05,1.1,1.4);
+[[['Rak TOGA','EC 0,8–1,6 mS/cm'],-2.1,2.75,1.6],[['Rak Flora','EC 1,8–2,5 mS/cm'],2.1,2.75,1.6],[['Menara 1'],-.6,2.45,0,1.1],[['Menara 2'],.6,2.45,0,1.1],
+ [['Jalur akses'],-1.28,.3,-3,1.1],[['Jalur akses'],1.28,.3,-3,1.1],[['Sekat pemisah'],0,-.05,-1.5,1.2],[['Zona biochar','& fitoremediasi'],-1.2,1,3.3,1.4],
+ [['Exhaust Fan','dinding belakang'],0,1.05,-3.9,1.4],[['Kontrol IP65','(buram, tertutup)'],-.85,2.8,0,1.3],[['Sensor lux (kubah)'],.9,3.4,0,1.5],[['Sensor suhu/RH','(pelindung radiasi)'],1.1,2.55,0,1.5],
+ [['Atap UV 200 µ utuh'],0,4.6,0,1.6],[['Shading net'],1.9,3.55,0,1.1],[['Dinding screen net'],3.6,1.9,1,1.5],[['Dinding screen net'],-3.6,1.9,1,1.5]]
+ .forEach(a=>label(a[0],a[1],a[2],a[3],a[4]||1.5));
+/* ===== Info ===== */
+const INFO={
+uv:["Atap plastik UV 200 mikron","Meneruskan cahaya, menahan UV berlebih, dan menahan hujan. Puncak atap utuh tanpa lubang kipas sehingga risiko bocor air hujan jauh lebih kecil."],
+shade:["Shading net","Jaring peneduh di bawah atap. Menurunkan cahaya dan panas siang hari agar daun tidak terbakar dan suhu tetap terkendali."],
+net:["Dinding screen net","Jalur masuk udara segar sekaligus penghalang hama. Menjadi sisi masuk cross-ventilation di depan dan samping."],
+back:["Dinding belakang","Dinding ujung belakang memuat dua Exhaust Fan, sehingga atap tidak perlu dilubangi."],
+fan:["Exhaust Fan dinding belakang","Menarik udara panas dan lembap keluar. Udara segar masuk lewat screen net depan dan samping, melintasi rak dan menara, lalu keluar di belakang (cross-ventilation)."],
+rackL:["Rak susun 3 kiri · TOGA (EC 0,8–1,6 mS/cm)","Tiga tingkat untuk sayuran, herba, dan TOGA. Disuplai hanya dari Tandon A. Bar LED di bawah setiap tingkat mengatasi bayangan dari tingkat di atasnya."],
+rackR:["Rak susun 3 kanan · Flora (EC 1,8–2,5 mS/cm)","Tiga tingkat untuk tanaman berbunga. Disuplai hanya dari Tandon B, dengan LED per tingkat."],
+tower:["Menara vertikal 1 dan 2","Menambah kapasitas tanam per luas lantai. Menara 1 terhubung ke Tandon A dan menara 2 ke Tandon B. Jalur akses perawatan ada di antara rak dan menara."],
+aisle:["Jalur akses perawatan","Lorong bebas pipa dan rak untuk penyiraman, panen, dan inspeksi. Ada di antara rak dan menara serta di tengah antar menara."],
+tankA:["Tandon A – Nutrisi TOGA (EC 0,8–1,6 mS/cm)","Melayani rak kiri dan menara 1. Dipisah dari Tandon B agar tanaman rendah-sedang tidak menerima larutan terlalu pekat. Pemisahan ini mencegah nutrient burn (keracunan nutrisi) dan sumbatan akar agresif akibat perbedaan kepekatan EC."],
+tankB:["Tandon B – Nutrisi Flora (EC 1,8–2,5 mS/cm)","Melayani rak kanan dan menara 2 untuk tanaman berbunga yang butuh EC lebih tinggi. Bila dicampur dengan jalur TOGA, satu sisi kelebihan atau kekurangan nutrisi. Pemisahan mencegah nutrient burn dan sumbatan akar agresif."],
+pump:["Pompa dan pipa sirkulasi tertutup","Pompa A dan jalurnya hanya terhubung ke Tandon A, rak kiri, dan menara 1. Pompa B dengan jalurnya sendiri melayani sisi kanan. Kedua jalur tidak bertemu."],
+sekat:["Sekat pemisah tandon","Dinding pemisah antara Tandon A dan B. Tidak ada pipa penghubung, sehingga larutan EC rendah dan tinggi tidak bercampur."],
+led:["LED Grow Light per tingkat","Bar LED di bawah tingkat 1, 2, dan 3 pada rak kiri dan kanan. Tanpa LED tambahan di tingkat bawah, shading effect dari tingkat atas menghambat pertumbuhan dan dapat menurunkan hasil panen sekitar 10–30%."],
+bio:["Zona fitoremediasi dan biochar sirkular","Wadah dan sirkulasi tertutup sendiri (pipa dan bak coklat), dipagari dan terpisah secara fisik dan hidrolik dari jalur nutrisi serta drainase tanaman konsumsi."],
+box:["Kotak kontrol IP65","Tertutup rapat, tahan debu dan semprotan air. Digantung tinggi di tengah, jauh dari percikan nutrisi. Kabel masuk dari bawah lewat cable gland agar air tidak mengalir ke dalam."],
+lux:["Sensor cahaya (lux)","Kubah bening berada di luar badan kotak yang buram, menghadap ke atas, sehingga bacaan tidak terhalang. Posisinya di bawah shading net, jadi mengukur cahaya yang diterima tanaman."],
+sensor:["Sensor suhu dan kelembapan","Dilindungi cakram pelindung radiasi berventilasi agar bacaan tidak terpengaruh panas langsung, dipasang tinggi dan jauh dari percikan."]};
+let sel=null;
+function select(o){const k=o.userData.k,i=INFO[k];if(!i)return;$('info').innerHTML='<b></b><span></span>';$('info').firstChild.textContent=i[0];$('info').lastChild.textContent=i[1];
+ if(sel){sc.remove(sel);sel=null}if(!o.userData.s){sel=new T.BoxHelper(o,0xffcc00);sc.add(sel)}}
+const mouse=new T.Vector2(),rcs=new T.Raycaster();let dn=null;
+cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=cv.getBoundingClientRect();
+ mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rcs.setFromCamera(mouse,cam);
+ const hs=rcs.intersectObjects(pick.filter(o=>o.visible),true).map(h=>{let o=h.object;while(o&&!o.userData.k)o=o.parent;return o}).filter(Boolean);
+ const t=hs.find(o=>!o.userData.s)||hs[0];if(t)select(t)});
+/* ===== Kontrol ===== */
+function upd(){const m=S.led?'on':'off';
+ [-1,1].forEach(s=>PM[s].forEach((p,i)=>p.color.set(tierBase[s]).multiplyScalar(FAC[m][i])));
+ glow.forEach(g=>g.material.opacity=S.led?.16:0);ledMat.emissive.set(S.led?0xe090ff:0);ledMat.color.set(S.led?0xffffff:0x777777);
+ [0,1,2].forEach(i=>$('r'+i).textContent=({off:[20,45,100],on:[75,85,100]})[m][i]+'%');
+ $('imp').textContent=S.led?'LED aktif: tingkat 1 dan 2 mendapat cahaya tambahan, risiko penurunan hasil akibat shading jauh berkurang.':'LED mati: tingkat 1 dan 2 tertutup bayangan, potensi penurunan hasil panen sekitar 10–30%.';
+ labels.forEach(l=>l.visible=S.lab);
+ [['bL','led','LED Grow Light'],['bF','flow','Sirkulasi 2 Tandon'],['bV','vent','Cross-Ventilation & Exhaust'],['bB','lab','Label']].forEach(a=>{$(a[0]).setAttribute('aria-pressed',S[a[1]]);$(a[0]).textContent=a[2]+': '+(S[a[1]]?'AKTIF':'MATI')})}
+$('bL').onclick=()=>{S.led=!S.led;upd();select(rackL0())};const rackL0=()=>pick.find(o=>o.userData.k=='rackL');
+$('bF').onclick=()=>{S.flow=!S.flow;upd();select(pick.find(o=>o.userData.k=='pump'))};
+$('bV').onclick=()=>{S.vent=!S.vent;upd();select(pick.find(o=>o.userData.k=='fan'))};
+$('bB').onclick=()=>{S.lab=!S.lab;upd()};
+const PR={all:{p:[9,6.5,10],t:[0,1.5,0],o:.25},front:{p:[0,2.2,13.5],t:[0,1.9,0],o:.15},top:{p:[0,17,.001],t:[0,0,0],o:.07},under:{p:[3.6,3.8,5.2],t:[0,-.7,.3],o:.12}};
+let tw=null;
+function preset(n){const c=PR[n];tw={k:0,p0:cam.position.clone(),p1:V(c.p),t0:ctl.target.clone(),t1:V(c.t)};roofMat.opacity=c.o;front.visible=n!='front'&&n!='top';shade.visible=n!='top';
+ document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==n))}
+document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>preset(b.dataset.p));
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function theme(){const d=dark();sc.background=new T.Color(d?0x0f1511:0xe7eee8);groundMat.color.set(d?0x2a3a2c:0x8fa88f);$('bT').textContent='Tema: '+(d?'Gelap':'Terang')}
+$('bT').onclick=()=>{document.documentElement.dataset.theme=dark()?'light':'dark';theme()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+function rs(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(rs).observe(cv);
+const rnd=(b)=>(b+(Math.random()-.5)*.3).toFixed(1).replace('.',',');
+setInterval(()=>{lA.userData.draw(['Tandon A · TOGA','EC '+rnd(1.2)+' mS/cm']);lB.userData.draw(['Tandon B · Flora','EC '+rnd(2.1)+' mS/cm'])},2500);
+let t0=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-t0)/1000,.05);t0=now;
+ if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=tw.k*tw.k*(3-2*tw.k);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
+ ctl.update();if(S.vent)fans.forEach(f=>f.rotation.z-=dt*14);
+ for(const g in FL){const on=g=='air'?S.vent:S.flow;FL[g].forEach(o=>{o.m.visible=on;if(on){o.off=(o.off+dt*o.sp)%o.P.tot;at(o.P,o.off,o.m.position)}})}
+ R.render(sc,cam)}
+cam.position.set(9,6.5,10);ctl.target.set(0,1.5,0);roofMat.opacity=.25;
+upd();theme();rs();preset('all');requestAnimationFrame(loop);
+</script></body></html>
