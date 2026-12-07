@@ -39,7 +39,7 @@ h2{font-size:14px;margin:0 0 6px}ul{margin:4px 0 0;padding-left:20px}li{margin-b
 <li><b>Atap dan ventilasi:</b> exhaust fan di dinding belakang menjaga atap plastik UV 200 µ tetap utuh di puncak, sehingga minim risiko bocor.</li>
 <li><b>Shading rak:</b> tanpa LED tambahan di tingkat bawah, bayangan tingkat atas menghambat pertumbuhan dan dapat menurunkan hasil panen sekitar <span class="w">10–30%</span>.</li>
 <li><b>Dua tandon:</b> pemisahan EC mencegah nutrient burn dan sumbatan akar agresif akibat perbedaan kepekatan.</li>
-<li><b>Remediasi:</b> zona biochar dan fitoremediasi sirkular punya wadah dan sirkulasi sendiri, terpisah dari jalur nutrisi dan drainase tanaman konsumsi.</li></ul></div>
+<li><b>Remediasi:</b> zona biochar dan fitoremediasi terisolasi secara fisik dari tanaman konsumsi, dengan wadah bawah (reaktor) terpisah dan tanpa sambungan ke jalur nutrisi.</li></ul></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -134,8 +134,8 @@ const bz=new T.Group();bz.position.set(-1.2,0,3.3);
 cyl(.55,.3,M(0x7a6a50),bz,0,.15,0);cyl(.5,.02,M(0x1c1814),bz,0,.31,0);
 for(let i=0;i<6;i++){const a=i*1.05,m=new T.Mesh(sg,M(0x5aa05a));m.scale.set(.8,.8,.8);m.position.set(Math.cos(a)*.3,.42,Math.sin(a)*.3);bz.add(m)}
 const ring=new T.Mesh(new T.TorusGeometry(.85,.025,6,40).rotateX(Math.PI/2),M(0xb03a2e));ring.position.y=.03;bz.add(ring);
-box(.8,.45,.8,TM(0x8a6d3b,.45),bz,0,-.7,0);sc.add(bz);tag(bz,'bio');
-flow([[-1.5,.12,3.3],[-1.5,-.7,3.3],[-.9,-.7,3.3],[-.9,.12,3.3],[-1.5,.12,3.3]],'C',10,1.1,1);
+cyl(.75,.05,M(0x6e2f26),bz,0,.025,0);
+box(.8,.45,.8,TM(0x8a6d3b,.55),bz,0,-.7,0);box(.86,.04,.86,M(0x4a3d2a),bz,0,-.46,0);sc.add(bz);tag(bz,'bio');
 /* ===== Cross-ventilation ===== */
 [-1.2,1.2].forEach(x=>flow([[x,1,5.2],[x,1,-3.7],[x,1,-4.9]],'air',12,2.4));
 [-1,1].forEach(s=>[1.8,-.4].forEach(z=>flow([[s*3.8,.8,z],[s*3,.8,z],[s*1.2,1,z-1.5],[s*1.2,1,-3.7],[s*1.2,1,-4.9]],'air',8,2.2)));
@@ -150,6 +150,7 @@ seg([.15,2.8,0],[.4,2.8,0],.006,M(0x444444),null);
 const lA=label(['Tandon A · TOGA','EC 1,2 mS/cm'],-1.25,-.05,1.1,1.4),lB=label(['Tandon B · Flora','EC 2,1 mS/cm'],1.25,-.05,1.1,1.4);
 [[['Rak TOGA','EC 0,8–1,6 mS/cm'],-2.1,2.75,1.6],[['Rak Flora','EC 1,8–2,5 mS/cm'],2.1,2.75,1.6],[['Menara 1'],-.6,2.45,0,1.1],[['Menara 2'],.6,2.45,0,1.1],
  [['Jalur akses'],-1.28,.3,-3,1.1],[['Jalur akses'],1.28,.3,-3,1.1],[['Sekat pemisah'],0,-.05,-1.5,1.2],[['Zona biochar','& fitoremediasi'],-1.2,1,3.3,1.4],
+ [['Wadah bawah','(reaktor terpisah)'],-1.2,-.2,3.3,1.4],
  [['Exhaust Fan','dinding belakang'],0,1.05,-3.9,1.4],[['Kontrol IP65','(buram, tertutup)'],-.85,2.8,0,1.3],[['Sensor lux (kubah)'],.9,3.4,0,1.5],[['Sensor suhu/RH','(pelindung radiasi)'],1.1,2.55,0,1.5],
  [['Atap UV 200 µ utuh'],0,4.6,0,1.6],[['Shading net'],1.9,3.55,0,1.1],[['Dinding screen net'],3.6,1.9,1,1.5],[['Dinding screen net'],-3.6,1.9,1,1.5]]
  .forEach(a=>label(a[0],a[1],a[2],a[3],a[4]||1.5));
@@ -169,7 +170,7 @@ tankB:["Tandon B – Nutrisi Flora (EC 1,8–2,5 mS/cm)","Melayani rak kanan dan
 pump:["Pompa dan pipa sirkulasi tertutup","Pompa A dan jalurnya hanya terhubung ke Tandon A, rak kiri, dan menara 1. Pompa B dengan jalurnya sendiri melayani sisi kanan. Kedua jalur tidak bertemu."],
 sekat:["Sekat pemisah tandon","Dinding pemisah antara Tandon A dan B. Tidak ada pipa penghubung, sehingga larutan EC rendah dan tinggi tidak bercampur."],
 led:["LED Grow Light per tingkat","Bar LED di bawah tingkat 1, 2, dan 3 pada rak kiri dan kanan. Tanpa LED tambahan di tingkat bawah, shading effect dari tingkat atas menghambat pertumbuhan dan dapat menurunkan hasil panen sekitar 10–30%."],
-bio:["Zona fitoremediasi dan biochar sirkular","Wadah dan sirkulasi tertutup sendiri (pipa dan bak coklat), dipagari dan terpisah secara fisik dan hidrolik dari jalur nutrisi serta drainase tanaman konsumsi."],
+bio:["Zona biochar dan fitoremediasi (terisolasi)","Dipisahkan secara fisik dari zona tanaman pangan/konsumsi: dipagari dan berada di luar baris tanam, agar media tidak tercampur, logam berat tidak berpindah ke tanaman konsumsi, dan tidak terjadi pelindian (leaching) ke air tanah atau lingkungan. Wadah bawah (reaktor) terpisah menampung media biochar dan fitoremediasi, dengan bak tadah untuk mencegah tumpahan dan kontak langsung dengan area budidaya pangan. Tidak tersambung ke Tandon A maupun B."],
 box:["Kotak kontrol IP65","Tertutup rapat, tahan debu dan semprotan air. Digantung tinggi di tengah, jauh dari percikan nutrisi. Kabel masuk dari bawah lewat cable gland agar air tidak mengalir ke dalam."],
 lux:["Sensor cahaya (lux)","Kubah bening berada di luar badan kotak yang buram, menghadap ke atas, sehingga bacaan tidak terhalang. Posisinya di bawah shading net, jadi mengukur cahaya yang diterima tanaman."],
 sensor:["Sensor suhu dan kelembapan","Dilindungi cakram pelindung radiasi berventilasi agar bacaan tidak terpengaruh panas langsung, dipasang tinggi dan jauh dari percikan."]};
