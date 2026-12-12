@@ -31,7 +31,7 @@ h2{font-size:14px;margin:0 0 6px}ul{margin:4px 0 0;padding-left:20px}li{margin-b
 <div class="bar"><button id="bL"></button><button id="bF"></button><button id="bV"></button><button id="bB"></button><button id="bT"></button></div>
 <div class="bar"><button id="bZ"></button><button id="bR"></button><button id="bI"></button><button id="bK"></button></div>
 <div class="bar zs"><label for="zs">Kecepatan zoom</label><input id="zs" type="range" min="0.2" max="5" step="0.1" value="1"><span id="zv">1,0×</span></div>
-<div class="grid"><div class="card stage"><canvas id="cv"></canvas><div class="tip" id="tip"></div><div class="hud">Seret: putar · Scroll/cubit: zoom · Klik kanan/Shift+seret/dua jari: geser · WASD/panah: geser fokus · R: reset</div></div>
+<div class="grid"><div class="card stage"><canvas id="cv"></canvas><div class="tip" id="tip"></div><div class="hud">Seret: putar · Scroll/cubit: zoom · Klik kanan/Shift+seret/dua jari: geser · WASD/panah: maju-mundur-geser sesuai arah kamera · R: reset</div></div>
 <div><div class="card" id="info"><b>Info komponen</b><span>Klik komponen pada model 3D.</span></div>
 <div class="card"><h2>Intensitas cahaya per tingkat rak</h2>
 <table><tr><th>Tingkat</th><th>Tanpa LED</th><th>Dengan LED</th><th>Kini</th></tr>
@@ -217,7 +217,7 @@ cv.addEventListener('pointerdown',()=>cv.focus({preventScroll:true}));
 cv.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k=='r'){preset('all');return}if((k.length==1&&'wasd'.includes(k))||k.startsWith('arrow')){K[k]=1;e.preventDefault()}});
 cv.addEventListener('keyup',e=>delete K[e.key.toLowerCase()]);cv.addEventListener('blur',()=>{for(const k in K)delete K[k]});
 function kmove(dt){const f=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),r=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0);if(!f&&!r)return;
- const d=new T.Vector3();cam.getWorldDirection(d);d.y=0;if(d.lengthSq()<1e-4)d.set(0,0,-1);d.normalize();const rt=new T.Vector3().crossVectors(d,cam.up).normalize();
+ const d=new T.Vector3();cam.getWorldDirection(d);const rt=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0).normalize();
  const m=d.multiplyScalar(f).add(rt.multiplyScalar(r)).multiplyScalar(4*dt);cam.position.add(m);ctl.target.add(m)}
 /* ===== Kontrol ===== */
 function upd(){const m=S.led?'on':'off';
