@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Simulasi Upgrade Greenhouse Tunnel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2a22;--mu:#5d6b62;--ln:#cfd6cf;--A:#0f9d8a;--B:#d9822b;--air:#2f7de1;--led:#c05bd6;--roof:#7fb8e6;--net:#3b7a3b;--box:#c0392b;--bio:#8a6d3b;--warn:#b3541e;--leaf:#4aa04a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d2620;--tx:#e6ece7;--mu:#9fb0a5;--ln:#3a4a3f;--A:#35c9b4;--B:#f0a458;--air:#6aa8ff;--led:#e08af2;--roof:#5a97c7;--net:#72b872;--box:#ef6a5b;--bio:#c9a15f;--warn:#f0a070;--leaf:#6cc06c}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d2620;--tx:#e6ece7;--mu:#9fb0a5;--ln:#3a4a3f;--A:#35c9b4;--B:#f0a458;--air:#6aa8ff;--led:#e08af2;--roof:#5a97c7;--net:#72b872;--box:#ef6a5b;--bio:#c9a15f;--warn:#f0a070;--leaf:#6cc06c}
+*{box-sizing:border-box}html,body{margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--tx);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:1040px;margin:auto}
+h1{font-size:19px;margin:0 0 4px}p.s{margin:0 0 12px;color:var(--mu)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ctl button{border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.ctl button[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:12px}
+.card h2{font-size:14px;margin:2px 4px 6px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--tx);font-family:inherit}
+.t{font-size:11px}.tb{font-size:12px;font-weight:600}.tm{font-size:10px;fill:var(--mu)}
+.hit{cursor:pointer}.hit:hover{opacity:.8}
+.fA,.fB,.fC,.air{fill:none;stroke-width:3;stroke-dasharray:8 7;animation:mv 1s linear infinite}
+.fA{stroke:var(--A)}.fB{stroke:var(--B)}.fC{stroke:var(--bio);stroke-width:2}.air{stroke:var(--air);stroke-width:2.5}
+@keyframes mv{to{stroke-dashoffset:-30}}
+.off{display:none}
+.blade{transform-box:fill-box;transform-origin:center;animation:sp .5s linear infinite}
+.fan-off .blade{animation:none}@keyframes sp{to{transform:rotate(360deg)}}
+.dm,.cone{transition:opacity .3s}
+#info{border-left:4px solid var(--A);padding:8px 12px}#info b{display:block;margin-bottom:2px}
+.ov{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:left}
+ul{margin:4px 0 0;padding-left:20px}li{margin-bottom:4px}.w{color:var(--warn);font-weight:600}
+.cap{margin:2px 4px 4px;font-size:12px;color:var(--mu)}
+</style></head><body>
+<h1>Upgrade Greenhouse Tunnel – Potongan Melintang</h1>
+<p class="s">Atap UV 200 mikron, shading net, dinding screen net, rak susun 3 (TOGA & Flora), dua menara, dan dua tandon nutrisi terpisah. Klik komponen untuk info teknis.</p>
+<div class="ctl"><button id="bL"></button><button id="bF"></button><button id="bV"></button></div>
+
+<div class="card"><h2>Gambar 1 – Potongan melintang (tampak depan)</h2>
+<svg viewBox="0 0 1000 570" role="img" aria-label="Potongan melintang greenhouse tunnel">
+<defs><pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="var(--net)" stroke-width=".8"/></pattern></defs>
+<path class="hit" data-k="uv" d="M215 195 Q510 -55 805 195 Z" fill="var(--roof)" fill-opacity=".1" stroke="var(--roof)" stroke-width="6"/>
+<path class="hit" data-k="shade" d="M255 165 Q510 135 765 165" fill="none" stroke="var(--net)" stroke-width="9" stroke-dasharray="3 2"/>
+<rect class="hit" data-k="net" x="205" y="195" width="50" height="260" fill="url(#mesh)" stroke="var(--tx)" stroke-width="2"/>
+<rect class="hit" data-k="net" x="765" y="195" width="50" height="260" fill="url(#mesh)" stroke="var(--tx)" stroke-width="2"/>
+<rect x="205" y="455" width="610" height="19" fill="var(--ln)" stroke="var(--tx)" stroke-width="2"/>
+<!-- label kiri/kanan -->
+<text class="tb" x="10" y="215">Dinding screen net</text><line x1="118" y1="211" x2="205" y2="211" stroke="var(--mu)" stroke-width=".8"/>
+<text class="tb" x="830" y="215">Dinding screen net</text><line x1="815" y1="211" x2="826" y2="211" stroke="var(--mu)" stroke-width=".8"/>
+<text class="tb" x="750" y="84">Atap plastik UV 200 µ</text><text class="tm" x="750" y="98">utuh, tanpa lubang kipas</text><line x1="657" y1="101" x2="744" y2="88" stroke="var(--mu)" stroke-width=".8"/>
+<text class="tb" x="790" y="150">Shading net</text><line x1="765" y1="162" x2="786" y2="146" stroke="var(--mu)" stroke-width=".8"/>
+<text class="tb" x="10" y="288">Udara masuk</text><text class="tb" x="830" y="288">Udara masuk</text>
+<g id="airs1"></g>
+<!-- sensor & kontrol -->
+<path d="M510 152 V176" stroke="var(--mu)" stroke-width="2"/>
+<g class="hit" data-k="lux"><circle cx="510" cy="182" r="6" fill="var(--card)" stroke="var(--air)" stroke-width="2"/></g>
+<text class="tm" x="522" y="185">Sensor lux (kubah bening)</text>
+<g class="hit" data-k="box"><rect x="496" y="192" width="28" height="36" rx="3" fill="var(--card)" stroke="var(--box)" stroke-width="2.5"/></g>
+<text class="t" x="534" y="205">Kotak kontrol IP65</text><text class="tm" x="534" y="218">(buram, tertutup rapat)</text>
+<g class="hit" data-k="sensor"><rect x="470" y="200" width="16" height="16" fill="var(--card)" stroke="var(--air)" stroke-width="2"/><path d="M472 205 H484 M472 210 H484" stroke="var(--air)"/></g>
+<path d="M486 208 H496" stroke="var(--mu)" stroke-dasharray="2 2"/>
+<text class="t" x="464" y="205" text-anchor="end">Sensor suhu/RH</text><text class="tm" x="464" y="218" text-anchor="end">(pelindung radiasi)</text>
+<!-- aisle -->
+<rect x="394" y="200" width="42" height="253" fill="none" stroke="var(--mu)" stroke-dasharray="4 4"/><text class="tm" x="415" y="326" text-anchor="middle" transform="rotate(-90 415 326)">Jalur akses perawatan</text>
+<rect x="584" y="200" width="42" height="253" fill="none" stroke="var(--mu)" stroke-dasharray="4 4"/><text class="tm" x="605" y="326" text-anchor="middle" transform="rotate(-90 605 326)">Jalur akses perawatan</text>
+<!-- rak -->
+<text class="tb" x="325" y="236" text-anchor="middle">RAK TOGA</text><text class="tm" x="325" y="249" text-anchor="middle">EC 0,8–1,6 mS/cm</text>
+<text class="tb" x="695" y="236" text-anchor="middle">RAK FLORA</text><text class="tm" x="695" y="249" text-anchor="middle">EC 1,8–2,5 mS/cm</text>
+<g id="rackL"></g><g id="rackR"></g>
+<!-- menara -->
+<g id="tw"></g>
+<text class="tb" x="475" y="232" text-anchor="middle">Menara 1</text><text class="tb" x="545" y="232" text-anchor="middle">Menara 2</text>
+<!-- tandon -->
+<line x1="510" y1="474" x2="510" y2="548" stroke="var(--tx)" stroke-width="4"/>
+<text class="tm" x="510" y="562" text-anchor="middle">Sekat pemisah: dua jalur tidak terhubung</text>
+<g class="hit" data-k="tankA"><rect x="285" y="486" width="125" height="54" rx="6" fill="var(--A)" fill-opacity=".22" stroke="var(--A)" stroke-width="2"/>
+<text class="tb" x="347" y="506" text-anchor="middle">Tandon A · TOGA</text><text class="t" id="ecA" x="347" y="522" text-anchor="middle"></text></g>
+<g class="hit" data-k="tankB"><rect x="610" y="486" width="125" height="54" rx="6" fill="var(--B)" fill-opacity=".22" stroke="var(--B)" stroke-width="2"/>
+<text class="tb" x="672" y="506" text-anchor="middle">Tandon B · Flora</text><text class="t" id="ecB" x="672" y="522" text-anchor="middle"></text></g>
+<g class="hit" data-k="pump"><circle cx="264" cy="509" r="10" fill="var(--card)" stroke="var(--A)" stroke-width="2"/><text class="t" x="264" y="513" text-anchor="middle">P</text>
+<circle cx="756" cy="509" r="10" fill="var(--card)" stroke="var(--B)" stroke-width="2"/><text class="t" x="756" y="513" text-anchor="middle">P</text></g>
+<text class="tm" x="264" y="534" text-anchor="middle">Pompa A</text><text class="tm" x="756" y="534" text-anchor="middle">Pompa B</text>
+<g id="flows"></g><g id="leds"></g>
+</svg>
+<p class="cap">Udara bergerak melalui rak lalu menuju dinding belakang, lihat Gambar 2. Jalur nutrisi biru-hijau (A) dan oranye (B) tidak pernah bertemu.</p></div>
+
+<div class="card"><h2>Gambar 2 – Denah atas: cross-ventilation ke Exhaust Fan belakang</h2>
+<svg viewBox="0 0 800 290" role="img" aria-label="Denah atas aliran udara">
+<text class="tb" x="400" y="16" text-anchor="middle">MASUK: screen net depan & samping</text>
+<rect x="120" y="40" width="560" height="190" rx="4" fill="none" stroke="var(--roof)" stroke-width="4"/>
+<g class="hit" data-k="net"><path d="M120 230 V40 H680 M120 230 H680" fill="none" stroke="var(--net)" stroke-width="5" stroke-dasharray="3 3"/></g>
+<text class="tm" x="114" y="126" text-anchor="end">Depan</text><text class="tm" x="114" y="138" text-anchor="end">(pintu +</text><text class="tm" x="114" y="150" text-anchor="end">screen net)</text>
+<rect x="260" y="62" width="340" height="34" fill="var(--A)" fill-opacity=".18" stroke="var(--A)"/><text class="t" x="430" y="83" text-anchor="middle">Rak kiri · TOGA (3 tingkat)</text>
+<rect x="260" y="174" width="340" height="34" fill="var(--B)" fill-opacity=".18" stroke="var(--B)"/><text class="t" x="430" y="195" text-anchor="middle">Rak kanan · Flora (3 tingkat)</text>
+<g class="hit" data-k="tower"><circle cx="300" cy="137" r="12" fill="none" stroke="var(--tx)" stroke-width="2"/><circle cx="340" cy="137" r="12" fill="none" stroke="var(--tx)" stroke-width="2"/><text class="t" x="362" y="141">Menara 1 & 2 (deret tengah)</text></g>
+<g class="hit" data-k="bio"><rect x="132" y="174" width="116" height="34" rx="6" fill="var(--bio)" fill-opacity=".2" stroke="var(--bio)" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="152" cy="191" r="9" fill="none" stroke="var(--bio)" stroke-width="2"/>
+<text class="tm" x="172" y="188">Biochar &</text><text class="tm" x="172" y="201">fitoremediasi</text><text class="tm" x="190" y="221" text-anchor="middle">Wadah bawah (reaktor) terpisah</text></g>
+<g id="airs"></g><g id="fans"></g>
+<text class="tb" x="780" y="256" text-anchor="end">KELUAR: Exhaust Fan dinding belakang</text>
+<text class="tm" x="780" y="272" text-anchor="end">Atap UV 200 µ utuh = minim risiko bocor di puncak</text>
+</svg></div>
+
+<div class="card" id="info"><b>Info komponen</b><span>Klik komponen pada diagram, atau gunakan tombol kontrol.</span></div>
+
+<div class="card ov"><h2>Simulasi intensitas cahaya per tingkat rak</h2>
+<table><tr><th>Tingkat</th><th>Tanpa LED</th><th>Dengan LED</th><th>Saat ini</th></tr>
+<tr><td>Tingkat 3 (atas)</td><td>100%</td><td>100%</td><td id="r0"></td></tr>
+<tr><td>Tingkat 2 (tengah)</td><td>45%</td><td>85%</td><td id="r1"></td></tr>
+<tr><td>Tingkat 1 (bawah)</td><td>20%</td><td>75%</td><td id="r2"></td></tr></table>
+<p id="imp" style="margin:8px 4px 0"></p>
+<p class="tm" style="margin:4px">Angka intensitas bersifat ilustrasi, bukan hasil pengukuran.</p></div>
+
+<div class="card"><h2>Catatan desain</h2><ul>
+<li><b>Shading rak:</b> tanpa LED tambahan di tingkat bawah, bayangan tingkat atas menghambat pertumbuhan dan dapat menurunkan hasil panen sekitar <span class="w">10–30%</span>.</li>
+<li><b>Dua tandon:</b> pemisahan EC mencegah nutrient burn dan sumbatan akar agresif akibat perbedaan kepekatan.</li>
+<li><b>Ventilasi:</b> exhaust fan di dinding belakang menjaga atap plastik UV 200 µ tetap utuh dan tidak bocor.</li>
+<li><b>Remediasi:</b> zona biochar dan fitoremediasi terisolasi secara fisik dari tanaman konsumsi, dengan wadah bawah (reaktor) terpisah dan tanpa sambungan ke jalur nutrisi.</li></ul></div>
+
+<script>
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const S={led:false,flow:true,vent:true};
+const INFO={
+shade:["Shading net","Jaring peneduh di bawah atap. Menurunkan cahaya dan panas siang hari agar daun tidak terbakar dan suhu tetap terkendali."],
+uv:["Atap plastik UV 200 mikron","Meneruskan cahaya untuk fotosintesis, menahan UV berlebih, dan menahan hujan. Puncak atap tetap utuh tanpa lubang kipas, sehingga risiko bocor air hujan jauh lebih kecil."],
+net:["Dinding screen net","Jalur masuk udara segar sekaligus penghalang hama. Menjadi sisi masuk cross-ventilation di depan dan samping."],
+tower:["Menara vertikal 1 dan 2","Menambah kapasitas tanam per luas lantai. Menara 1 terhubung ke Tandon A dan menara 2 ke Tandon B. Jalur akses perawatan tersedia di antara rak dan menara."],
+tankA:["Tandon A – Nutrisi TOGA (EC 0,8–1,6 mS/cm)","Melayani rak kiri dan menara 1 untuk sayuran, herba, dan TOGA. Dipisah dari Tandon B agar tidak menerima larutan terlalu pekat. Pemisahan ini mencegah nutrient burn (keracunan nutrisi) dan sumbatan akar agresif akibat perbedaan kepekatan EC."],
+tankB:["Tandon B – Nutrisi Flora (EC 1,8–2,5 mS/cm)","Melayani rak kanan dan menara 2 untuk tanaman hias berbunga yang butuh EC lebih tinggi. Bila dicampur dengan jalur TOGA, satu sisi akan kelebihan atau kekurangan nutrisi. Pemisahan mencegah nutrient burn dan sumbatan akar agresif."],
+pump:["Pompa dan pipa sirkulasi tertutup","Pompa A, pipa suplai, dan pipa balik hanya terhubung ke Tandon A, rak kiri, dan menara 1. Pompa B dengan jalurnya sendiri melayani Tandon B, rak kanan, dan menara 2. Kedua jalur tidak bertemu."],
+led:["LED Grow Light per tingkat","Bar LED dipasang di bawah rangka atau rak di atas tingkat 3, 2, dan 1, kiri dan kanan. Tanpa LED tambahan di tingkat bawah, shading effect dari tingkat atas menghambat pertumbuhan dan dapat menurunkan hasil panen sekitar 10–30%."],
+fan:["Exhaust Fan dinding belakang","Menarik udara panas dan lembap keluar. Udara segar masuk lewat screen net depan dan samping, melintasi rak dan menara, lalu keluar di belakang (cross-ventilation). Posisi di dinding menjaga atap plastik tetap utuh."],
+sensor:["Sensor suhu dan kelembapan","Memakai pelindung radiasi berventilasi agar bacaan tidak terpengaruh panas langsung, dipasang tinggi dan jauh dari percikan nutrisi."],
+box:["Kotak kontrol IP65","Tahan debu dan semprotan air. Digantung tinggi di tengah, terpisah dari jalur pipa dan percikan nutrisi. Kabel masuk dari bawah lewat cable gland agar air tidak mengalir ke dalam."],
+lux:["Sensor cahaya (lux)","Memakai kubah bening di luar badan kotak yang buram, menghadap ke atas, sehingga bacaan tidak terhalang dan tetap akurat. Posisinya di bawah shading net, jadi mengukur cahaya yang benar-benar diterima tanaman."],
+bio:["Zona biochar dan fitoremediasi (terisolasi)","Dipisahkan secara fisik dari zona tanaman pangan/konsumsi agar media tidak tercampur, logam berat tidak berpindah ke tanaman konsumsi, dan tidak terjadi pelindian (leaching) ke air tanah atau lingkungan. Wadah bawah (reaktor) terpisah menampung media biochar dan fitoremediasi serta mencegah tumpahan dan kontak langsung dengan area budidaya pangan. Tidak tersambung ke Tandon A maupun B."]};
+const show=k=>{const i=INFO[k];if(!i)return;const d=$("info");d.innerHTML="<b></b><span></span>";d.firstChild.textContent=i[0];d.lastChild.textContent=i[1]};
+document.addEventListener("click",e=>{const h=e.target.closest("[data-k]");if(h)show(h.dataset.k)});
+
+const SH=[300,360,420],LY=[264,307,367];
+function rack(g,x0,flora,key){
+ g.setAttribute("class","hit");g.dataset.k=key;
+ [x0,x0+100].forEach(x=>el("line",{x1:x,y1:262,x2:x,y2:455,stroke:"var(--tx)","stroke-width":3},g));
+ el("line",{x1:x0,y1:262,x2:x0+100,y2:262,stroke:"var(--tx)","stroke-width":3},g);
+ SH.forEach(y=>{el("rect",{x:x0,y,width:100,height:6,fill:"var(--tx)"},g);
+  for(let k=0;k<4;k++){const cx=x0+16+k*23;
+   el("circle",{cx,cy:y-9,r:9,fill:"var(--leaf)"},g);el("circle",{cx:cx-5,cy:y-16,r:6,fill:"var(--leaf)"},g);
+   if(flora)el("circle",{cx:cx+4,cy:y-19,r:4,fill:"#e56fa0"},g)}})}
+rack($("rackL"),275,false,"tankA");rack($("rackR"),645,true,"tankB");
+const tw=$("tw");
+[[475,"tankA"],[545,"tankB"]].forEach(([cx,k])=>{const g=el("g",{class:"hit","data-k":"tower"},tw);
+ el("rect",{x:cx-14,y:240,width:28,height:200,rx:6,fill:"var(--card)",stroke:"var(--tx)","stroke-width":2},g);
+ for(let i=0;i<5;i++){el("circle",{cx:cx-14,cy:262+i*32,r:6,fill:"var(--leaf)"},g);el("circle",{cx:cx+14,cy:278+i*32,r:6,fill:"var(--leaf)"},g)}
+ el("ellipse",{cx,cy:446,rx:33,ry:9,fill:k=="tankA"?"var(--A)":"var(--B)","fill-opacity":.35,stroke:"var(--tx)","stroke-width":1.5},g)});
+const L=$("leds"),dims=[],cones=[];
+[275,645].forEach(x0=>[0,1,2].forEach(i=>{const t=2-i; // i=0 tingkat 3 (atas)
+ const sh=SH[i],ly=LY[i];
+ dims.push([el("rect",{x:x0,y:sh-34,width:100,height:34,fill:"#000","pointer-events":"none",class:"dm"},L),i]);
+ cones.push(el("polygon",{points:`${x0+6},${ly+5} ${x0+94},${ly+5} ${x0+100},${sh} ${x0},${sh}`,fill:"var(--led)","pointer-events":"none",class:"cone"},L));
+ const g=el("g",{class:"hit","data-k":"led"},L);el("rect",{x:x0+6,y:ly,width:88,height:5,rx:2,fill:"var(--led)"},g)}));
+const F=$("flows");
+function path(c,d){el("path",{d,class:c},F)}
+path("fA","M285 509 H274 M264 499 V303 H275 M264 363 H275 M264 423 H275");
+path("fA","M375 303 H386 M375 363 H386 M375 423 H386 M386 303 V486");
+path("fA","M264 461 H475 V450 M490 450 V468 H386");
+path("fB","M735 509 H746 M756 499 V303 H745 M756 363 H745 M756 423 H745");
+path("fB","M645 303 H634 M645 363 H634 M645 423 H634 M634 303 V486");
+path("fB","M756 461 H545 V450 M530 450 V468 H634");
+const A1=$("airs1"),A=$("airs"),FN=$("fans");
+[305,345].forEach(y=>{el("path",{d:`M105 ${y} H198`,class:"air"},A1);el("path",{d:`M925 ${y} H822`,class:"air"},A1)});
+[110,140,164].forEach(y=>el("path",{d:`M62 ${y} H112`,class:"air"},A));
+[110,164].forEach(y=>el("path",{d:`M122 ${y} H664`,class:"air"},A));
+[300,480].forEach(x=>{el("path",{d:`M${x} 26 V52`,class:"air"},A);el("path",{d:`M${x} 246 V222`,class:"air"},A)});
+[110,164].forEach(y=>{const g=el("g",{class:"hit","data-k":"fan"},FN);
+ el("rect",{x:668,y:y-24,width:12,height:48,rx:3,fill:"var(--card)",stroke:"var(--tx)","stroke-width":1.5},g);
+ const b=el("g",{class:"blade"},g);for(let a=0;a<3;a++)el("ellipse",{cx:674,cy:y-8,rx:3,ry:8,transform:`rotate(${a*120} 674 ${y})`,fill:"var(--air)"},b);
+ el("path",{d:`M690 ${y} H746`,class:"air"},A)});
+const DIM={off:[0,.38,.6],on:[0,.08,.14]},LUX={off:[100,45,20],on:[100,85,75]};
+function upd(){
+ const m=S.led?"on":"off";
+ dims.forEach(([d,i])=>d.setAttribute("opacity",DIM[m][i]));
+ cones.forEach(c=>c.setAttribute("opacity",S.led?.4:0));
+ [0,1,2].forEach(i=>$("r"+i).textContent=LUX[m][i]+"%");
+ $("imp").textContent=S.led?"LED aktif: tingkat tengah dan bawah mendapat cahaya tambahan, risiko penurunan hasil akibat shading jauh berkurang.":"LED mati: tingkat tengah dan bawah tertutup bayangan, potensi penurunan hasil panen sekitar 10–30%.";
+ document.querySelectorAll(".fA,.fB,.fC").forEach(e=>e.classList.toggle("off",!S.flow));
+ document.querySelectorAll(".air").forEach(e=>e.classList.toggle("off",!S.vent));
+ FN.classList.toggle("fan-off",!S.vent);
+ [["bL","led","LED Grow Light"],["bF","flow","Sirkulasi 2 Tandon"],["bV","vent","Cross-Ventilation & Exhaust"]].forEach(([id,k,t])=>{$(id).setAttribute("aria-pressed",S[k]);$(id).textContent=t+": "+(S[k]?"AKTIF":"MATI")})}
+$("bL").onclick=()=>{S.led=!S.led;upd();show("led")};
+$("bF").onclick=()=>{S.flow=!S.flow;upd();show("pump")};
+$("bV").onclick=()=>{S.vent=!S.vent;upd();show("fan")};
+const ec=()=>{const f=(b,r)=>(b+(Math.random()-.5)*r).toFixed(1).replace(".",",");$("ecA").textContent="EC "+f(1.2,.3)+" mS/cm";$("ecB").textContent="EC "+f(2.1,.3)+" mS/cm"};
+ec();setInterval(ec,2500);upd();
+</script></body></html>
